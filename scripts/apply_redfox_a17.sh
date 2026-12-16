@@ -3,7 +3,7 @@ set -e
 
 echo "=== 1. Fetching Doze-off patches-17 ==="
 rm -rf /tmp/doze_patches
-git clone --depth=1 -b patches-17 https://github.com /tmp/doze_patches
+git clone --depth=1 -b patches-17 https://github.com/Doze-off/patches /tmp/doze_patches
 
 for group in trebledroid personal; do
   if [ -d "/tmp/doze_patches/patches/$group" ]; then

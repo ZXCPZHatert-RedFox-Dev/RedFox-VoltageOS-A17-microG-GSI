@@ -2,7 +2,7 @@
 set -e
 
 mkdir -p ~/voltage17_gsi && cd ~/voltage17_gsi
-repo init -u https://github.com -b 17 --git-lfs --depth=1
+repo init -u https://github.com/VoltageOS/manifest -b 17 --git-lfs --depth=1
 mkdir -p .repo/local_manifests
 cp /tmp/voltage17/local_manifests/redfox_treble.xml .repo/local_manifests/
 repo sync -c --force-sync --no-tags --no-clone-bundle -j$(nproc)

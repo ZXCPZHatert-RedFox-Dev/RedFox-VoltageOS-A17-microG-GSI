@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <remote name="doze" fetch="https://github.com" />
-  <remote name="td" fetch="https://github.com" />
+  <remote name="doze" fetch="https://github.com/Doze-off" />
+  <remote name="td" fetch="https://github.com/TrebleDroid" />
 
   <!-- Doze-off Treble Device Tree & App -->
   <project path="device/phh/treble" name="device_phh_treble-doze" remote="doze" revision="android-16.0" />

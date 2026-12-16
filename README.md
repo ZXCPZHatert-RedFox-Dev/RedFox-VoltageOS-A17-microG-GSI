@@ -1,8 +1,8 @@
 # RedFox VoltageOS 17 GSI (Vanilla + microG + Stock Play Store)
 
 ## Credits & Upstream Attribution
-- Built upon open-source Treble patches (`patches-17`) and device trees by **Doze-off** (https://github.com).
-- Core Treble compatibility layer by **TrebleDroid** (https://github.com).
+- Built upon open-source Treble patches (`patches-17`) and device trees by **Doze-off** (https://github.com/Doze-off).
+- Core Treble compatibility layer by **TrebleDroid** (https://github.com/TrebleDroid).
 - ROM base by **VoltageOS** (`17` / `android-17.0.0_r1`).
 
 ## Variant & Features
