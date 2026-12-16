@@ -18,13 +18,14 @@ jobs:
       - name: Download Vanilla EXT4 GSI
         run: curl -L "${{ inputs.base_img_url }}" -o base.img.xz && xz -d -T0 base.img.xz
       - name: Download microG
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p microg_pkgs
-          HOST="api."github.com
-          GMS_URL=$(curl -s "https://$HOST/repos/microg/GmsCore/releases/latest" | jq -r ".assets[] | select(.name | test(\"com.google.android.gms-.*-hw.apk\")) | .browser_download_url" | head -n1)
-          COMP_URL=$(curl -s "https://$HOST/repos/microg/FakeStore/releases/latest" | jq -r ".assets[] | select(.name | endswith(\".apk\")) | .browser_download_url" | head -n1)
-          curl -L "$GMS_URL" -o microg_pkgs/GmsCore.apk
-          curl -L "$COMP_URL" -o microg_pkgs/FakeStore.apk
+          gh release download --repo microg/GmsCore --pattern "com.google.android.gms-*-hw.apk" -D microg_pkgs
+          gh release download --repo microg/FakeStore --pattern "*.apk" -D microg_pkgs
+          mv microg_pkgs/com.google.android.gms-*.apk microg_pkgs/GmsCore.apk
+          mv microg_pkgs/com.android.vending-*.apk microg_pkgs/FakeStore.apk 2>/dev/null || true
       - name: Inject microG into system.img
         run: |
           truncate -s +500M base.img && e2fsck -fy base.img || true && resize2fs base.img && e2fsck -E unshare_blocks -fy base.img || true && e2fsck -fy base.img || true
