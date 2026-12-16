@@ -1,0 +1,45 @@
+name: Build RedFox VoltageOS microG GSI
+on:
+  workflow_dispatch:
+    inputs:
+      base_img_url:
+        description: "Direct URL to Vanilla EXT4 .img.xz GSI"
+        required: true
+        default: "https://github.com/Doze-off/voltage_a16_treble/releases/download/2026-07-11-hotfix/Voltage-5.11-GSI_treble_arm64-ab-EXT4-20260711-hotfix.img.xz"
+permissions:
+  contents: write
+jobs:
+  repack-gsi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y xz-utils e2fsprogs curl jq
+      - name: Download Vanilla EXT4 GSI
+        run: curl -L "${{ inputs.base_img_url }}" -o base.img.xz && xz -d -T0 base.img.xz
+      - name: Download microG
+        run: |
+          mkdir -p microg_pkgs
+          HOST="api."github.com
+          GMS_URL=$(curl -s "https://$HOST/repos/microg/GmsCore/releases/latest" | jq -r ".assets[] | select(.name | test(\"com.google.android.gms-.*-hw.apk\")) | .browser_download_url" | head -n1)
+          COMP_URL=$(curl -s "https://$HOST/repos/microg/FakeStore/releases/latest" | jq -r ".assets[] | select(.name | endswith(\".apk\")) | .browser_download_url" | head -n1)
+          curl -L "$GMS_URL" -o microg_pkgs/GmsCore.apk
+          curl -L "$COMP_URL" -o microg_pkgs/FakeStore.apk
+      - name: Inject microG into system.img
+        run: |
+          truncate -s +350M base.img && e2fsck -fy base.img || true && resize2fs base.img
+          mkdir -p mnt && sudo mount -o loop,rw base.img mnt
+          SYS="mnt/system"; [ -d "mnt/priv-app" ] && SYS="mnt"
+          sudo mkdir -p "$SYS/priv-app/GmsCore" "$SYS/priv-app/Phonesky"
+          sudo cp microg_pkgs/GmsCore.apk "$SYS/priv-app/GmsCore/GmsCore.apk"
+          sudo cp microg_pkgs/FakeStore.apk "$SYS/priv-app/Phonesky/Phonesky.apk"
+          sudo chmod -R 0755 "$SYS/priv-app/GmsCore" "$SYS/priv-app/Phonesky"
+          sudo chmod 0644 "$SYS/priv-app/GmsCore/GmsCore.apk" "$SYS/priv-app/Phonesky/Phonesky.apk"
+          sudo umount mnt && e2fsck -fy base.img || true && resize2fs -M base.img
+      - name: Publish Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OUT="RedFox-VoltageOS-microG-arm64-ab-EXT4-${{ github.run_number }}.img.xz"
+          xz -T0 -6 base.img -c > "$OUT"
+          gh release create "voltage-microg-v${{ github.run_number }}" "$OUT" --title "RedFox VoltageOS microG GSI (#${{ github.run_number }})" --notes "BETA: Repacked Vanilla EXT4 GSI with microG for DSU Sideloader. No warranty." --prerelease
