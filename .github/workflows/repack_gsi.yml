@@ -27,7 +27,7 @@ jobs:
           curl -L "$COMP_URL" -o microg_pkgs/FakeStore.apk
       - name: Inject microG into system.img
         run: |
-          e2fsck -E unshare_blocks -fy base.img || true; truncate -s +350M base.img && resize2fs -f base.img
+          truncate -s +500M base.img && e2fsck -fy base.img || true && resize2fs base.img && e2fsck -E unshare_blocks -fy base.img || true && e2fsck -fy base.img || true
           mkdir -p mnt && sudo mount -t ext4 -o loop,rw base.img mnt
           SYS="mnt/system"; [ -d "mnt/priv-app" ] && SYS="mnt"
           sudo mkdir -p "$SYS/priv-app/GmsCore" "$SYS/priv-app/Phonesky"
