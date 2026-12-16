@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="doze" fetch="https://github.com" />
+  <remote name="td" fetch="https://github.com" />
+
+  <!-- Doze-off Treble Device Tree & App -->
+  <project path="device/phh/treble" name="device_phh_treble-doze" remote="doze" revision="android-16.0" />
+  <project path="treble_app" name="treble_app-doze" remote="doze" revision="master" />
+
+  <!-- TrebleDroid Overlays & Vendor HAL Interfaces -->
+  <project path="vendor/hardware_overlay" name="vendor_hardware_overlay" remote="td" revision="pie" />
+  <project path="vendor/interfaces" name="vendor_interfaces" remote="td" revision="android-16.0" />
+</manifest>
