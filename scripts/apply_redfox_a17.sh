@@ -19,7 +19,7 @@ done
 
 echo "=== 2. Preparing microG (GmsCore) + Stock Google Play Store (Phonesky.apk) overlay ==="
 mkdir -p vendor/redfox_microg/prebuilt/priv-app/GmsCore vendor/redfox_microg/prebuilt/priv-app/Phonesky vendor/redfox_microg/prebuilt/etc/permissions
-GMS_URL=$(curl -s https://github.com | grep browser_download_url | grep "com.google.android.gms-.*-hw.apk" | head -n 1 | cut -d "\"" -f 4)
+GMS_URL=$(curl -s https://https://github.com | grep browser_download_url | grep "com.google.android.gms-.*-hw.apk" | head -n 1 | cut -d "\"" -f 4)
 if [ -n "$GMS_URL" ]; then
   curl -L "$GMS_URL" -o vendor/redfox_microg/prebuilt/priv-app/GmsCore/GmsCore.apk
 fi
